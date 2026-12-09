@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Lyrics</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      min-height: 100vh;
+      background: #10131c;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 650px;
+      background: #1c2230;
+      border-radius: 20px;
+      padding: 28px;
+      box-shadow: 0 10px 40px #0005;
+    }
+
+    h1 {
+      font-size: 27px;
+      margin-bottom: 8px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .artist {
+      color: #aab4c8;
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 25px;
+    }
+
+    .lyrics {
+      white-space: pre-wrap;
+      direction: ltr;
+      text-align: left;
+      line-height: 1.9;
+      font-size: 17px;
+      padding: 20px;
+      background: #121722;
+      border-radius: 14px;
+      overflow-wrap: anywhere;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 20px;
+      background: #8b78ff;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #7560ed;
+    }
+
+    #status {
+      text-align: center;
+      color: #80e0a0;
+      margin-top: 12px;
+      min-height: 20px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="container">
+    <h1 id="title">Music Lyrics</h1>
+    <div class="artist" id="artist">Artist</div>
+
+    <div class="lyrics" id="lyrics">
+      Lyrics will appear here.
+    </div>
+
+    <button onclick="copyLyrics()">
+      📋 کپی کپشن
+    </button>
+
+    <div id="status"></div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    const title = params.get("title") || "Unknown Song";
+    const artist = params.get("artist") || "Unknown Artist";
+    const lyrics = params.get("lyrics") || "No lyrics provided.";
+
+    document.getElementById("title").textContent = title;
+    document.getElementById("artist").textContent = artist;
+    document.getElementById("lyrics").textContent = lyrics;
+
+    async function copyLyrics() {
+      const caption = title + "\n" + artist + "\n\n" + lyrics;
+
+      try {
+        await navigator.clipboard.writeText(caption);
+        document.getElementById("status").textContent = "کپشن با موفقیت کپی شد! ✓";
+      } catch (error) {
+        const area = document.createElement("textarea");
+        area.value = caption;
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+
+        document.getElementById("status").textContent = "کپشن کپی شد! ✓";
+      }
+    }
+  </script>
+
+</body>
+</html>
