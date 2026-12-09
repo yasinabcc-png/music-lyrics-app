@@ -4,7 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131c">
   <title>Music Lyrics</title>
+
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
     * {
@@ -73,8 +76,9 @@
       cursor: pointer;
     }
 
-    button:hover {
-      background: #7560ed;
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
     }
 
     #status {
@@ -83,54 +87,141 @@
       margin-top: 12px;
       min-height: 20px;
     }
+
+    .loading {
+      text-align: center;
+      color: #aab4c8;
+      padding: 30px 0;
+    }
   </style>
 </head>
 
 <body>
 
   <main class="container">
-    <h1 id="title">Music Lyrics</h1>
-    <div class="artist" id="artist">Artist</div>
 
-    <div class="lyrics" id="lyrics">
-      Lyrics will appear here.
+    <h1 id="title">Music Lyrics</h1>
+
+    <div class="artist" id="artist">
+      Loading...
     </div>
 
-    <button onclick="copyLyrics()">
+    <div class="lyrics" id="lyrics">
+      در حال دریافت متن آهنگ...
+    </div>
+
+    <button id="copyButton" onclick="copyLyrics()" disabled>
       📋 کپی کپشن
     </button>
 
     <div id="status"></div>
+
   </main>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
+    const API_URL =
+      "https://dark-poetry-7e85.yasinabcc.workers.dev";
 
-    const title = params.get("title") || "Unknown Song";
-    const artist = params.get("artist") || "Unknown Artist";
-    const lyrics = params.get("lyrics") || "No lyrics provided.";
+    const telegram = window.Telegram?.WebApp;
 
-    document.getElementById("title").textContent = title;
-    document.getElementById("artist").textContent = artist;
-    document.getElementById("lyrics").textContent = lyrics;
+    if (telegram) {
+      telegram.ready();
+      telegram.expand();
+    }
+
+    let songData = null;
+
+    async function loadLyrics() {
+      const params = new URLSearchParams(
+        window.location.search
+      );
+
+      const id = params.get("id");
+
+      if (!id) {
+        showError("شناسه آهنگ در لینک وجود ندارد.");
+        return;
+      }
+
+      try {
+        const response = await fetch(
+          `${API_URL}/song/${encodeURIComponent(id)}`
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error || "دریافت اطلاعات آهنگ ناموفق بود."
+          );
+        }
+
+        songData = data;
+
+        document.getElementById("title").textContent =
+          data.title;
+
+        document.getElementById("artist").textContent =
+          data.artist;
+
+        document.getElementById("lyrics").textContent =
+          data.lyrics;
+
+        document.getElementById("copyButton").disabled =
+          false;
+
+        document.getElementById("status").textContent =
+          "متن آهنگ آماده است.";
+
+      } catch (error) {
+        showError(error.message);
+      }
+    }
+
+    function showError(message) {
+      document.getElementById("lyrics").textContent =
+        message;
+
+      document.getElementById("status").textContent =
+        "لطفاً دوباره تلاش کن.";
+    }
 
     async function copyLyrics() {
-      const caption = title + "\n" + artist + "\n\n" + lyrics;
+      if (!songData) return;
+
+      const caption =
+        songData.title +
+        "\n" +
+        songData.artist +
+        "\n\n" +
+        songData.lyrics;
 
       try {
         await navigator.clipboard.writeText(caption);
-        document.getElementById("status").textContent = "کپشن با موفقیت کپی شد! ✓";
+
+        document.getElementById("status").textContent =
+          "کپشن با موفقیت کپی شد! ✓";
+
       } catch (error) {
+
         const area = document.createElement("textarea");
+
         area.value = caption;
         document.body.appendChild(area);
         area.select();
-        document.execCommand("copy");
+
+        const success = document.execCommand("copy");
+
         area.remove();
 
-        document.getElementById("status").textContent = "کپشن کپی شد! ✓";
+        document.getElementById("status").textContent =
+          success
+            ? "کپشن کپی شد! ✓"
+            : "کپی خودکار انجام نشد.";
       }
     }
+
+    loadLyrics();
   </script>
 
 </body>
